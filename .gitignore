@@ -1,0 +1,11 @@
+# Arduino / temp
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# IDE / build artifacts (varies by setup)
+build/
+out/
+.pio/
