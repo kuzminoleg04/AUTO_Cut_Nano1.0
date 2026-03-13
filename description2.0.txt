@@ -1,0 +1,42 @@
+FULL_CONTROL_2 (Arduino Nano) – short description
+
+DISPLAY (I2C LCD 16x2):
+- Uses LiquidCrystal_I2C at address 0x27.
+- Arduino Nano wiring: SDA=A4, SCL=A5, plus 5V and GND.
+
+ENCODER (length measurement):
+- pinA = D2, pinB = D3 (both INPUT_PULLUP).
+- Interrupt-driven quadrature decoder counts full steps (more reliable than single-edge).
+- Length = pulseCount * mmPerPulse; mmPerPulse is based on wheelDiameterMM and “20 pulses per revolution”.
+- Options in code:
+  - encoderUseQuadrature (true/false)
+  - encoderInvertDirection (flip if direction is wrong)
+  - encoderMinEdgeUs (noise/glitch filter)
+
+BUTTONS (all active LOW, use INPUT_PULLUP, connect button to GND when pressed):
+- UP    = D4  (increase target length / pieces / cut time depending on mode)
+- DOWN  = D5  (decrease)
+- RESET = D8  (reset length counter, reset piecesDone, unpause)
+- HOLD  = D9  (hold ~1.2s to cycle modes: edit pieces -> edit cut time -> normal)
+
+OUTPUTS:
+- relayPin = D10 (cutter relay control)
+  - HIGH: relay ON for cutTimeSec seconds
+  - then OFF, and wait +1s before restarting motor
+- motorPin = D11 (motor enable)
+  - HIGH: motor ON (normal running)
+  - LOW:  motor OFF (during cutting)
+- ledPin = D12 (status LED)
+  - ON when cutting, OFF otherwise
+
+AUTO CUT LOGIC:
+- When not paused and not already cutting:
+  - if measured length (NOW) >= targetCM => start cutting:
+    - motor OFF, relay ON
+- After cutTimeSec:
+  - relay OFF
+- After cutTimeSec + 1s:
+  - finish cut, increment piecesDone
+  - if targetPieces > 0: decrement piecesRemaining; when it reaches 0 => paused
+  - reset encoder length to 0
+  - motor ON
